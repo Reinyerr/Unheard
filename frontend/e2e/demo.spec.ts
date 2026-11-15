@@ -19,26 +19,20 @@ test('network-unreachable backend retains the complete saved journey without pro
   page.on('request', request => { if (request.url().includes(':8000/') && request.method() === 'POST') backendPosts++; });
   await page.route('http://127.0.0.1:8000/**', route => route.abort('connectionrefused'));
   await urdu(page);
-  await page.getByRole('button', { name: 'Next: Investigate' }).click();
+  await page.getByRole('button', { name: 'Next: Audio samples' }).click();
   await expect(page.getByRole('region', { name: 'Without a language hint transcription' }).getByText('10.6%', { exact: true })).toBeVisible();
   const audio = page.getByLabel('FLEURS recording urdu-1533', { exact: true });
   await audio.evaluate(async (node: HTMLAudioElement) => node.play());
   await expect.poll(() => audio.evaluate((node: HTMLAudioElement) => node.currentTime)).toBeGreaterThan(0);
-  await page.getByRole('button', { name: 'Next: Demonstrate' }).click();
-  await expect(page.getByText(/Backend unavailable · saved browser route/)).toBeVisible();
-  await page.getByLabel('Demo route').selectOption('offline');
-  await page.getByLabel('Prerecorded sample').selectOption('urdu-1533');
-  await page.getByRole('button', { name: 'Start saved simulation' }).click();
-  await expect(page.getByText('State: confirm', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /\(Correct\)/ }).click();
-  await page.getByRole('link', { name: 'Return to ward map' }).click();
+  await page.getByRole('button', { name: 'Next: Your recording' }).click();
+  await expect(page.getByRole('heading', { name: 'Your recording', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start recording' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Return to language map' }).click();
   await expect(page.getByRole('heading', { name: 'Language coverage by ward' })).toBeVisible();
-  await page.getByRole('button', { name: '03 Demonstrate' }).click();
-  await expect(page.getByText('State: accepted', { exact: true })).toBeVisible();
   expect(backendPosts).toBe(0);
 });
 
-test('Urdu three acts: verified coverage, map, audio, metrics, acceptance and referral', async ({ page }, info) => {
+test('Urdu three acts: verified coverage, map, audio, metrics, live consent', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await urdu(page);
@@ -53,7 +47,7 @@ test('Urdu three acts: verified coverage, map, audio, metrics, acceptance and re
   await discover.getByRole('button', { name: 'Share of language base', exact: true }).click();
   await expect(discover.getByRole('button', { name: 'Share of language base', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
-  await page.getByRole('button', { name: '02 Investigate' }).click();
+  await page.getByRole('button', { name: 'Audio samples', exact: true }).click();
   const audio = lab.getByLabel('FLEURS recording urdu-1533', { exact: true });
   await audio.evaluate(async (node: HTMLAudioElement) => { await node.play(); });
   await expect.poll(() => audio.evaluate((node: HTMLAudioElement) => node.currentTime)).toBeGreaterThan(.1);
@@ -71,27 +65,13 @@ test('Urdu three acts: verified coverage, map, audio, metrics, acceptance and re
   await expect(lab.getByText(/Language pilot summary|Speech sources, model and metric policy/)).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('language-hint-comparison.png'), fullPage: true });
 
-  await page.getByRole('button', { name: '03 Demonstrate' }).click();
-  await recovery.getByLabel('Demo route').selectOption('offline');
-  await recovery.getByLabel('Prerecorded sample').selectOption('urdu-1533');
-  await recovery.getByRole('button', { name: 'Start saved simulation' }).click();
-  await expect(recovery.getByText('State: confirm', { exact: true })).toBeVisible();
-  await expect(recovery.getByText(/Text-only confirmation/)).toBeVisible();
-  await expect(recovery.getByText(/Judge-controlled interaction simulation/)).toBeVisible();
-  await recovery.getByRole('button', { name: /\(Correct\)/ }).click();
-  await expect(recovery.getByText('State: accepted', { exact: true })).toBeVisible();
-  await recovery.getByRole('button', { name: 'Start separate saved browser simulation' }).click();
-  await recovery.getByLabel('Prerecorded sample').selectOption('urdu-1533');
-  await recovery.getByRole('button', { name: 'Start saved simulation' }).click();
-  await recovery.getByRole('button', { name: /\(Incorrect\)/ }).click();
-  await recovery.getByLabel('Different recording for the single simulated retry').selectOption('urdu-1537');
-  await recovery.getByRole('button', { name: 'Try Different Sample' }).click();
-  await expect(recovery.getByText('State: referral', { exact: true })).toBeVisible();
-  await expect(recovery.getByRole('button', { name: 'Try Different Sample' })).toHaveCount(0);
-  await expect(recovery.getByText(/has not contacted or connected you/)).toBeVisible();
+  await page.getByRole('button', { name: 'Your recording', exact: true }).click();
+  await expect(recovery.getByRole('button', { name: 'Start recording' })).toBeDisabled();
+  await recovery.getByLabel('What did you say?').fill('User-authored reference');
+  await page.screenshot({ path: info.outputPath('live-investigate.png'), fullPage: true });
 
   await expect(page.getByRole('navigation', { name: 'Research journey' }).getByRole('button')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Return to Discover' }).click();
+  await page.getByRole('button', { name: 'Return to language map' }).click();
   await expect(detail.getByText('4,520', { exact: true })).toBeVisible();
   const stats = discover.getByRole('figure', { name: 'Supplied task-audio coverage gap' });
   await expect(stats.getByText('12.54%', { exact: true })).toBeVisible();
@@ -107,7 +87,7 @@ test('Urdu three acts: verified coverage, map, audio, metrics, acceptance and re
 
 test('Investigate limits the picker to six pilot languages and shows each featured recording', async ({ page }) => {
   await urdu(page);
-  await page.getByRole('button', { name: '02 Investigate' }).click();
+  await page.getByRole('button', { name: 'Audio samples', exact: true }).click();
   const lab = page.locator('#investigate');
   const picker = page.getByRole('combobox', { name: 'Selected language', exact: true });
   await expect(picker.locator('option:enabled')).toHaveCount(6);
@@ -126,13 +106,13 @@ test('Investigate limits the picker to six pilot languages and shows each featur
   await page.getByRole('combobox', { name: 'Selected language', exact: true }).selectOption('cantonese');
   await expect(lab.getByRole('region', { name: 'Without a language hint transcription' }).getByText(/excluded from comparable metrics/)).toBeVisible();
   await expect(lab.getByRole('region', { name: 'With a language hint transcription' }).getByText('10.0%', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '01 Discover' }).click();
+  await page.getByRole('button', { name: 'Language map', exact: true }).click();
   await picker.selectOption('tamil');
-  await page.getByRole('button', { name: '02 Investigate' }).click();
+  await page.getByRole('button', { name: 'Audio samples', exact: true }).click();
   await expect(picker).toHaveValue('');
   await expect(lab.getByText('Select a language above to hear its featured recording.')).toBeVisible();
-  await page.getByRole('button', { name: '03 Demonstrate' }).click();
-  await expect(page.locator('#demonstrate').getByText('Not tested', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Your recording', exact: true }).click();
+  await expect(page.locator('#demonstrate').getByText('Select one of the six languages above to begin.')).toBeVisible();
 });
 
 test('missing polygons and invalid audio retain verified table and saved text', async ({ page }) => {
@@ -140,7 +120,7 @@ test('missing polygons and invalid audio retain verified table and saved text', 
   await page.route('**/audio/**/*.flac', route => route.abort());
   await urdu(page);
   await expect(page.locator('#discover').getByText(/Verified ward table — map unavailable/)).toBeVisible();
-  await page.getByRole('button', { name: '02 Investigate' }).click();
+  await page.getByRole('button', { name: 'Audio samples', exact: true }).click();
   await page.getByLabel('FLEURS recording urdu-1533', { exact: true }).evaluate((node: HTMLAudioElement) => { void node.play().catch(() => {}); });
   await expect(page.getByText(/Audio unavailable or unsupported/)).toBeVisible();
   await expect(page.locator('#investigate').getByRole('region', { name: 'Without a language hint transcription' }).getByText('10.6%', { exact: true })).toBeVisible();
@@ -156,54 +136,73 @@ for (const asset of ['wards', 'samples', 'experiments']) {
       return;
     }
     await urdu(page);
-    if (asset === 'samples' || asset === 'experiments') await page.getByRole('button', { name: '02 Investigate' }).click();
+    if (asset === 'samples' || asset === 'experiments') await page.getByRole('button', { name: 'Audio samples', exact: true }).click();
     if (asset === 'samples') await expect(page.locator('#investigate').getByText(/vetted sample manifest is unavailable/)).toBeVisible();
     if (asset === 'experiments') {
       await expect(page.locator('#investigate').getByText(/Saved experiment evidence is unavailable/)).toBeVisible();
-      await page.getByRole('button', { name: '03 Demonstrate' }).click();
-      await page.locator('#demonstrate').getByLabel('Demo route').selectOption('offline');
-      await expect(page.locator('#demonstrate').getByText(/Matching saved experiment evidence is unavailable/)).toBeVisible();
+      await page.getByRole('button', { name: 'Your recording', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Your recording', exact: true })).toBeVisible();
     }
-    await page.getByRole('button', { name: '01 Discover' }).click();
+    await page.getByRole('button', { name: 'Language map', exact: true }).click();
     await expect(page.locator('#discover').getByRole('button', { name: /^Ward 10;/ })).toBeVisible();
   });
 }
 
-test('real backend missing evidence or disconnected backend offers an explicit browser recovery route', async ({ page, request }) => {
+test('live recording permission denial is explicit and does not upload', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async () => { throw new Error('denied'); } });
+  });
   await urdu(page);
-  await page.getByRole('button', { name: '03 Demonstrate' }).click();
-  const recovery = page.locator('#demonstrate');
-  if (process.env.EXPECT_BACKEND === 'offline') {
-    await expect(recovery.getByText(/Backend unavailable · saved browser route/)).toBeVisible();
-    await expect(recovery.getByRole('button', { name: 'Start saved simulation' })).toBeDisabled();
-  } else {
-    const response = await request.get('http://127.0.0.1:8000/api/recovery/capabilities');
-    expect(response.status()).toBe(200);
-    const capabilities = await response.json();
-    expect(capabilities.selected_sample_count).toBe(48);
-    expect(typeof capabilities.live_configured).toBe('boolean'); // Presence is not connectivity proof; no live request is made.
-    expect(capabilities.tts_status).toBe('unavailable');
-    const savedIds: string[] = capabilities.languages.find((row: { language_id: string }) => row.language_id === 'urdu').saved_sample_ids_by_mode.auto;
-    await recovery.getByLabel('Prerecorded sample').selectOption('urdu-1533');
-    await recovery.getByRole('button', { name: 'Start saved simulation' }).click();
-    // Local raw evidence is intentionally absent from Git. Both a restored
-    // developer workspace and a clone without it must remain operable.
-    if (savedIds.includes('urdu-1533')) {
-      await expect(recovery.getByText('State: confirm', { exact: true })).toBeVisible();
-      await recovery.getByRole('button', { name: /\(Incorrect\)/ }).click();
-    } else {
-      await expect(recovery.getByRole('alert')).toContainText('No verified saved result');
-    }
-    await expect(recovery.getByText('State: retry or refer', { exact: true })).toBeVisible();
-    // Choose a known recording without saved evidence; never invent a second result.
-    expect(savedIds).not.toContain('urdu-1537');
-    await recovery.getByLabel('Different recording for the single simulated retry').selectOption('urdu-1537');
-    await recovery.getByRole('button', { name: 'Try Different Sample' }).click();
-    await expect(recovery.getByText('State: referral', { exact: true })).toBeVisible();
-    await recovery.getByRole('button', { name: 'Start separate saved browser simulation' }).click();
-  }
-  await recovery.getByLabel('Demo route').selectOption('offline');
-  await recovery.getByLabel('Prerecorded sample').selectOption('urdu-1533');
-  await recovery.getByRole('button', { name: 'Start saved simulation' }).click();
-  await expect(recovery.getByText('State: confirm', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Your recording', exact: true }).click();
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Start recording' }).click();
+  await expect(page.getByRole('alert')).toContainText('Microphone access failed');
+  await expect(page.getByRole('button', { name: 'Compare' })).toBeDisabled();
+});
+
+test('synthetic microphone fixture compares two mocked scores and clears stale results', async ({ page }) => {
+  // Synthetic tone, never the user's microphone; explicitly mocked provider outcomes.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async () => {
+      const context = new AudioContext();
+      const oscillator = context.createOscillator();
+      const destination = context.createMediaStreamDestination();
+      oscillator.connect(destination); oscillator.start();
+      return destination.stream;
+    } });
+  });
+  let calls = 0;
+  await page.route('**/api/live/compare', async route => {
+    calls++;
+    const body = route.request().postDataJSON();
+    expect(body.consent).toBe(true);
+    expect(body.reference).toBe('abc');
+    expect(body.language_id).toBe('english');
+    expect(body.audio_base64.length).toBeGreaterThan(100);
+    await route.fulfill({ json: {
+      auto: { status: 'completed', transcript_raw: 'adc', cer: 1/3, flags: [] },
+      guided: { status: 'completed', transcript_raw: 'abc', cer: 0, flags: [] },
+      paired_delta_cer: 1/3, source: 'user_microphone', n_selected: 1,
+      model_id: 'scribe_v2', reference: 'abc', language_id: 'english',
+    } });
+  });
+  await page.goto('/#demonstrate');
+  await page.getByLabel('Selected language').selectOption('english');
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Start recording' }).click();
+  await page.getByRole('button', { name: 'Stop recording' }).waitFor();
+  await page.waitForTimeout(500); // Allow MediaRecorder to emit an actual encoded chunk.
+  await page.getByRole('button', { name: 'Stop recording' }).click();
+  await expect(page.locator('audio[aria-label="Your recording"]')).toBeVisible();
+  expect(calls).toBe(0);
+  await page.getByLabel('What did you say?').fill('abc');
+  await page.getByRole('button', { name: 'Compare' }).click();
+  const results = page.getByRole('region', { name: 'Live comparison' });
+  await expect(results.getByText('33.3%', { exact: true })).toBeVisible();
+  await expect(results.getByText('0.0%', { exact: true })).toBeVisible();
+  expect(calls).toBe(1);
+  await page.getByLabel('Selected language').selectOption('urdu');
+  await expect(results).toHaveCount(0);
+  await expect(page.locator('audio[aria-label="Your recording"]')).toHaveCount(0);
+  await expect(page.getByRole('checkbox')).not.toBeChecked();
 });

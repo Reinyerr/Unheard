@@ -105,13 +105,14 @@ def load_selection() -> tuple[Samples, dict[str, dict], str]:
 
 
 class ElevenLabsAdapter:
-    def __init__(self, *, client: httpx.Client | None = None):
+    def __init__(self, *, client: httpx.Client | None = None, live_input: bool = False):
         self._api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
         if not self._api_key:
             raise ConfigurationError("ELEVENLABS_API_KEY is missing; configure it in the server environment",
                                      "missing_api_key")
-        self.samples, self._assets, self.selection_sha256 = load_selection()
-        self._by_id = {sample.sample_id: sample for sample in self.samples.samples}
+        if not live_input:
+            self.samples, self._assets, self.selection_sha256 = load_selection()
+            self._by_id = {sample.sample_id: sample for sample in self.samples.samples}
         self._client = client or httpx.Client(timeout=httpx.Timeout(60, connect=10),
                                              follow_redirects=False, trust_env=False)
         self._owns_client = client is None
@@ -148,9 +149,13 @@ class ElevenLabsAdapter:
             raise ConfigurationError("Expected auto or guided mode")
         audio = self._audio(sample_id)
         sample = self._by_id[sample_id]
-        options = request_options(sample.language_id, mode)
+        return self.transcribe_bytes(audio, sample.language_id.value, mode, "audio/flac", sample_id)
+
+    def transcribe_bytes(self, audio: bytes, language_id: str, mode: Mode,
+                         mime: str, sample_id: str = "live") -> ScribeAttempt:
+        options = request_options(language_id, mode)
         started = now()
-        result = dict(sample_id=sample_id, language_id=sample.language_id.value, mode=mode,
+        result = dict(sample_id=sample_id, language_id=language_id, mode=mode,
                       model_id=MODEL_ID, audio_sha256=hashlib.sha256(audio).hexdigest(),
                       request_options=options, started_at_utc=started, status="technical_error",
                       transcript_raw=None, http_status=None, request_id=None, response_headers={},
@@ -159,7 +164,7 @@ class ElevenLabsAdapter:
         try:
             response = self._client.post(
                 API + "/speech-to-text", headers={"xi-api-key": self._api_key}, data=options,
-                files={"file": (Path(sample.audio_path).name, audio, "audio/flac")},
+                files={"file": ("recording." + mime.split("/")[-1], audio, mime)},
             )
             raw = self._safe(response.text)
             headers = {key: self._safe(value) for key, value in response.headers.items()

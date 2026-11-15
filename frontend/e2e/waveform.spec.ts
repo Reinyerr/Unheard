@@ -9,7 +9,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await expect(page.getByRole('region', { name: 'Mississauga ward census map' })).toBeVisible();
     expect((await page.getByRole('region', { name: 'Mississauga ward census map' }).boundingBox())!.width).toBeGreaterThan(1000);
     await page.getByRole('combobox', { name: 'Selected language', exact: true }).selectOption('urdu');
-    await page.getByRole('button', { name: 'Next: Investigate' }).click();
+    await page.getByRole('button', { name: 'Next: Audio samples' }).click();
     const audio = page.getByLabel('FLEURS recording urdu-1533', { exact: true });
     const player = page.locator('#investigate .audio-waveform');
     const seek = player.getByRole('slider', { name: /Playback position/ });
@@ -46,17 +46,15 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await expect(page.getByLabel('FLEURS recording urdu-1533', { exact: true })).toHaveCount(0);
     await expect(seek).toHaveValue('0');
     await language.selectOption('urdu');
-    await page.getByRole('button', { name: 'Next: Demonstrate' }).click();
-    await page.getByLabel('Demo route').selectOption('offline');
-    await page.getByLabel('Prerecorded sample').selectOption('urdu-1533');
-    await expect(page.locator('#demonstrate .waveform-unplayed rect')).toHaveCount(160);
+    await page.getByRole('button', { name: 'Next: Your recording' }).click();
+    await expect(page.getByRole('heading', { name: 'Your recording', exact: true })).toBeVisible();
   });
 }
 test('unsupported Web Audio retains native playback', async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(window, 'AudioContext', { value: undefined }); });
   await page.goto('/');
   await page.getByRole('combobox', { name: 'Selected language', exact: true }).selectOption('urdu');
-  await page.getByRole('button', { name: 'Next: Investigate' }).click();
+  await page.getByRole('button', { name: 'Next: Audio samples' }).click();
   await expect(page.getByText('Waveform unavailable. Use the audio controls.')).toBeVisible();
   const audio = page.getByLabel('FLEURS recording urdu-1533', { exact: true });
   await expect(audio).toBeVisible();

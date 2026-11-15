@@ -100,3 +100,14 @@ Urdu saved acceptance/referral, state retention and unavailable-source behavior.
 Peak extraction unit fixture checks time bins, silence and multiple channels.
 No fabricated provider outcomes. Independent provider preflight remains in
 `test-evidence/one-recording-pilot.md`; no new billed request for UI-only work.
+
+## T-022 live preflight (separate from mocked tests)
+
+On localhost with a configured server key, explicitly consent, record your own
+short speech, stop, review playback, enter exact original-script words, compare.
+Confirm both raw outputs, two real CER values or explicit provider/script failures,
+n=1 provenance, and the language-only hint. Repeat with backend stopped: no fake
+score; saved Urdu Investigate remains usable. Verify mic indicator disappears on
+Stop, navigation and language change. This manual provider preflight remains open;
+automated tests never upload a microphone recording. Provider API reference:
+https://elevenlabs.io/docs/api-reference/speech-to-text/convert

@@ -92,3 +92,11 @@ stateDiagram-v2
 - **A:** one authentic Urdu recording and one valid ward shown end-to-end.
 - **B:** four MVP modules integrated; all available six-language pilot results or explicitly incomplete status.
 - **C:** local demo works from clean start and with simulated network outage; no unsupported results presented as verified.
+
+## T-022 live input boundary
+
+MediaRecorder -> bounded JSON/base64 -> `/api/live/compare` -> existing Scribe
+adapter byte method, twice -> shared pure CER policy -> ephemeral page results.
+Consent precedes capture and upload; no disk storage, static export or research
+merge. Leaving the act stops tracks and cancels local pending work; cancellation
+cannot undo an already-sent provider request. Existing file-by-ID routes remain.

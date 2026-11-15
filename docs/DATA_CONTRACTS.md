@@ -294,3 +294,20 @@ never sent as backend session IDs. Two attempts, different-clip retry and the
 simulation/referral notices are retained. Global language changes dispose the
 UI/audio/pending request and reset session selection; ward changes do not affect
 speech. No backend-to-browser session migration or automatic replay is implied.
+
+## T-022 live microphone comparison (additive API)
+
+POST `/api/live/compare`, application/json: strict `{consent: true, language_id,
+reference, mime, audio_base64}`. Six pilot language IDs; reference 1–2000 chars,
+original script (Punjabi Gurmukhi). Audio WebM/Ogg/MP4 with matching container
+magic; 4 MiB decoded byte limit, 6 MiB request-body streaming limit. No filenames.
+Browser capture stops at 30 seconds; backend does not decode duration. Invalid
+inputs return 413/415/422, missing provider configuration 503, without echoing
+audio/reference in validation errors.
+
+Response: `auto`, `guided` each contain status, transcript_raw, cer (nullable),
+flags, error_code, request_id, language_hint; plus paired_delta_cer (nullable),
+source=user_microphone, n_selected=1, model_id, metric_policy, audio_sha256,
+language_id and reference. No request body or recording is persisted. Raw
+transcripts are retained in the page response only. No implicit retry or cache
+fallback for a live clip. Reference is never sent to ElevenLabs.

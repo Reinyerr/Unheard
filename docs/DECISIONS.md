@@ -401,3 +401,26 @@ The shared recording waveform now includes playback, seeking, mute and volume
 controls. Native controls are the fallback when waveform decoding is unavailable.
 Playback still uses the same media element and pauses on navigation. Data, metrics,
 geometry, and backend contracts are unchanged.
+
+## D-026 / T-022 — user-approved Live Investigate, 2026-11-14
+
+The user's explicit request promotes consented microphone input from D-015's
+stretch scope and replaces the third public act with Live Investigate. D-023's
+journey is now Discover / Investigate / Live Investigate. Existing recovery code
+and saved Investigate remain available for regression; static research is unchanged.
+Two requests use identical audio and existing scribe_v2 settings, differing only
+by language_code. The reference is the exact user-authored original-language text,
+not a translation or provider hint. CER policy v1 remains unchanged and shared.
+Live results are n=1, ephemeral, excluded from the frozen FLEURS pilot and geography.
+Capture needs explicit consent and stops at 30 seconds; the server enforces a
+4 MiB container-checked upload limit (not a decoded duration guarantee). No disk
+recording/cache, arbitrary file paths, automatic retries or new provider/model.
+Provider retention is governed by ElevenLabs; app-local non-persistence is not a
+claim about provider retention. Prior rights/reviewer gates remain open.
+
+## T-022 presentation follow-up
+
+At the user's request, navigation is now Language map / Audio samples / Your
+recording, with decorative step numbers removed. The recording page uses a
+round microphone/stop icon, shorter instructions, a compact reference field and
+a Compare action. Explicit consent remains visible. No API or metric changes.

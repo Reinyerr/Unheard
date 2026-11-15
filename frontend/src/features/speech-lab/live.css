@@ -1,0 +1,14 @@
+.live-investigate { max-width: 760px; margin-inline: auto; }
+.live-intro { font-size: 1.25rem; color: var(--text-muted); }
+.live-investigate .live-consent { display: flex; align-items: flex-start; gap: .75rem; line-height: 1.6; }
+.live-consent input { flex: 0 0 auto; width: auto; margin-top: .4rem; accent-color: #b8ef78; }
+.live-actions { display: flex; flex-direction: column; align-items: center; gap: .85rem; margin-block: 2rem; }
+.live-actions [role="status"] { color: var(--muted); font-size: .85rem; }
+.live-investigate .microphone-button { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; border: 1px solid var(--control-border); background: var(--surface); color: var(--ink); cursor: pointer; }
+.live-investigate .microphone-button:hover:not(:disabled) { background: var(--hover); border-color: var(--orchid); }
+.live-investigate .microphone-button.is-recording { background: var(--selected); color: white; border-color: var(--orchid); }
+.live-investigate .live-consent { justify-content: center; font-size: .8rem; color: var(--muted); font-weight: 400; }
+.live-investigate audio { width: 100%; margin-bottom: 1.5rem; }
+.live-reference { display: block; font-size: 1.2rem; font-weight: 600; margin-top: 1.5rem; }
+.live-investigate textarea { display: block; width: 100%; box-sizing: border-box; resize: vertical; padding: 1rem; margin: .75rem 0 1rem; border-radius: 12px; border: 1px solid var(--control-border); background: var(--surface); color: var(--ink); font: inherit; }
+.live-investigate button:disabled { opacity: .5; cursor: not-allowed; }

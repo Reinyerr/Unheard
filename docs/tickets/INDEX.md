@@ -1,5 +1,11 @@
 # Ticket index — source of truth for implementation
 
+**T-022 presentation follow-up:** Plain page names and a compact microphone control. In review.
+
+**T-022 (2026-11-14):** User-approved Live Investigate replaces page three. Existing
+implementation dependencies are present; prior review gates remain open. See ticket
+for bounded upload/consent contract and pending real microphone preflight.
+
 **T-021 language copy follow-up:** Simplified the Investigate language prompts
 and removed the Discover map toolbar's coverage disclosure. **In review**.
 
@@ -138,6 +144,7 @@ T-018/T-019/T-020 were not implemented. Earlier notes below are historical.
 | [T-019](T-019-attribution-privacy-and-package-audit.md) | Audit licenses, secrets and publishable assets | P0 | Shared | T-002, T-007, T-013, T-015 | In review — implementation only; manual audit and rights/sign-off pending |
 | [T-020](T-020-ui-accessibility-and-demo-polish.md) | Finish approachable, accessible visual storytelling | P1 | Dev 2 | T-011, T-013, T-015, T-016 | In review — implemented; manual accessibility and two-person rehearsal pending |
 | [T-021](T-021-immersive-guided-demo.md) | Immersive guided demo and raised ward selection | P1 | Dev 2 | Existing T-011–T-016, T-018, T-020 implementations | In review — automated/local visual checks pass; human sign-off pending |
+| [T-022](T-022-live-investigate.md) | Replace third act with consented live paired transcription | P1 | Shared | Existing T-008, T-010, T-021 implementations | In review — 73 Python, 15 frontend and 17 browser checks pass; live mic preflight pending |
 
 ## Status convention
 

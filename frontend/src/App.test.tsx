@@ -20,39 +20,36 @@ it('opens with all languages, SDG art and one accessible act; Next/Back focuses 
   expect(await screen.findByLabelText('Selected language')).toHaveValue('all');
   expect(screen.getByRole('img', { name: 'UN Sustainable Development Goal 10: Reduced Inequalities.' })).toBeVisible();
   expect(screen.queryByText('Language should never be a barrier to being heard.')).not.toBeInTheDocument();
-  expect(screen.queryByRole('heading', { name: 'Hear What AI Hears' })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Next: Investigate' }));
+  expect(screen.queryByRole('heading', { name: 'Audio samples' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Next: Audio samples' }));
   const pilotPicker = within(screen.getByRole('combobox', { name: 'Selected language' }));
   expect(pilotPicker.getByRole('option', { name: 'Choose a language' })).toBeDisabled();
   expect(pilotPicker.getAllByRole('option').filter(option => !(option as HTMLOptionElement).disabled)
     .map(option => option.textContent).sort()).toEqual(['Arabic', 'Cantonese', 'English', 'Mandarin Chinese', 'Punjabi', 'Urdu']);
-  expect(screen.getByRole('heading', { name: 'Hear What AI Hears' })).toHaveFocus();
+  expect(screen.getByRole('heading', { name: 'Audio samples' })).toHaveFocus();
   expect(screen.queryByRole('heading', { name: /Language coverage by ward/ })).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: '02 Investigate' })).toHaveAttribute('aria-current', 'step');
+  expect(screen.getByRole('button', { name: 'Audio samples' })).toHaveAttribute('aria-current', 'step');
   fireEvent.click(screen.getByRole('button', { name: '← Back' }));
   expect(screen.getByRole('heading', { name: /Language coverage by ward/ })).toHaveFocus();
   expect(screen.getByRole('option', { name: 'Bengali' })).toBeInTheDocument();
 });
 
-it('preserves ward, metric, selected recording and recovery session across acts and pauses inactive audio', async () => {
+it('preserves ward, metric, selected recording and live reference across acts and pauses inactive audio', async () => {
   render(<App />);
   await screen.findByLabelText('Selected language');
   fireEvent.change(screen.getByLabelText('Selected language'), { target: { value: 'urdu' } });
   fireEvent.click(await screen.findByRole('button', { name: 'Ward 10' }));
   fireEvent.click(screen.getByRole('button', { name: 'Share of language base' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Next: Investigate' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Next: Audio samples' }));
   const player = await screen.findByLabelText('FLEURS recording urdu-1533');
   expect(screen.queryByRole('combobox', { name: /^Recording$/ })).not.toBeInTheDocument();
   const pause = vi.spyOn(player as HTMLAudioElement, 'pause');
-  fireEvent.click(screen.getByRole('button', { name: 'Next: Demonstrate' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Next: Your recording' }));
   expect(pause).toHaveBeenCalled();
-  fireEvent.change(screen.getByLabelText('Demo route'), { target: { value: 'offline' } });
-  fireEvent.change(screen.getByLabelText('Prerecorded sample'), { target: { value: 'urdu-1533' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Start saved simulation' }));
-  expect(screen.getByText('State: confirm')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Return to Discover' }));
-  fireEvent.click(screen.getByRole('button', { name: '03 Demonstrate' }));
-  expect(screen.getByText('State: confirm')).toBeVisible();
+  fireEvent.change(screen.getByLabelText('What did you say?'), { target: { value: 'test reference' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Return to language map' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Your recording' }));
+  expect(screen.getByLabelText('What did you say?')).toHaveValue('test reference');
   fireEvent.click(screen.getByRole('button', { name: '← Back' }));
   expect(screen.getByLabelText('FLEURS recording urdu-1533')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '← Back' }));
@@ -65,13 +62,8 @@ it('supports direct fragment entry and internal continuation without exposing in
   window.history.replaceState(null, '', '/#demonstrate');
   render(<App />);
   fireEvent.change(await screen.findByLabelText('Selected language'), { target: { value: 'urdu' } });
-  fireEvent.change(await screen.findByLabelText('Demo route'), { target: { value: 'offline' } });
-  fireEvent.change(screen.getByLabelText('Prerecorded sample'), { target: { value: 'urdu-1533' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Start saved simulation' }));
-  fireEvent.click(screen.getByRole('button', { name: /\(Correct\)/ }));
-  expect(screen.getByText('State: accepted')).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Return to ward map' })).toHaveAttribute('href', '#discover');
-  expect(screen.queryByRole('button', { name: /Recommend/ })).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Your recording' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Start recording' })).toBeDisabled();
   await act(async () => {
     window.location.hash = 'recommend';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -88,6 +80,6 @@ it('rejects invalid research payloads with a usable navigation shell and no inve
   render(<App />);
   expect(await screen.findByText(/No demographic values are displayed/)).toBeVisible();
   expect(screen.queryByText('79,940')).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Next: Investigate' }));
-  expect(screen.getByRole('heading', { name: 'Hear What AI Hears' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Next: Audio samples' }));
+  expect(screen.getByRole('heading', { name: 'Audio samples' })).toBeVisible();
 });

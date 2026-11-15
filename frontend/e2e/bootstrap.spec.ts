@@ -22,20 +22,17 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 1440, height: 900
     await expect(page.locator('.leaflet-wardBases-pane path[aria-hidden="true"]')).toHaveCount(11);
     const detail = page.getByRole('complementary', { name: 'Selected ward demographics' });
     for (const value of ['4,520', '6.12%', '73,830']) await expect(detail.getByText(value, { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Next: Investigate' }).click();
-    await expect(page.getByRole('heading', { name: 'Hear What AI Hears' })).toBeFocused();
+    await page.getByRole('button', { name: 'Next: Audio samples' }).click();
+    await expect(page.getByRole('heading', { name: 'Audio samples', exact: true })).toBeFocused();
     const player = page.getByLabel('FLEURS recording urdu-1533', { exact: true });
     await player.evaluate(async (node: HTMLAudioElement) => node.play());
-    await page.getByRole('button', { name: 'Next: Demonstrate' }).click();
+    await page.getByRole('button', { name: 'Next: Your recording' }).click();
     expect(await player.evaluate((node: HTMLAudioElement) => node.paused)).toBe(true);
-    await page.getByLabel('Demo route').selectOption('offline');
-    await page.getByLabel('Prerecorded sample').selectOption('urdu-1533');
-    await page.getByRole('button', { name: 'Start saved simulation' }).click();
-    await expect(page.getByText('State: confirm', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Return to Discover' }).click();
+    await page.getByLabel('What did you say?').fill('Reference retained');
+    await page.getByRole('button', { name: 'Return to language map' }).click();
     await expect(ward).toHaveClass(/ward-raised/);
-    await page.getByRole('button', { name: '03 Demonstrate' }).click();
-    await expect(page.getByText('State: confirm', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Your recording', exact: true }).click();
+    await expect(page.getByLabel('What did you say?')).toHaveValue('Reference retained');
     await page.getByRole('button', { name: '← Back' }).click();
     await expect(player).toBeAttached();
     await page.getByRole('button', { name: '← Back' }).click();
@@ -63,8 +60,8 @@ test('reduced motion, real SVG alignment on zoom/resize, and keyboard-only navig
     const footprint = await page.locator('.leaflet-wardBases-pane path').nth(9).getAttribute('d');
     expect(surface).toBe(footprint);
   }
-  await page.getByRole('button', { name: 'Next: Investigate' }).press('Enter');
-  await expect(page.getByRole('heading', { name: 'Hear What AI Hears' })).toBeFocused();
+  await page.getByRole('button', { name: 'Next: Audio samples' }).press('Enter');
+  await expect(page.getByRole('heading', { name: 'Audio samples', exact: true })).toBeFocused();
   await page.getByRole('button', { name: '← Back' }).press('Enter');
   await expect(page.getByRole('heading', { name: /Language coverage by ward/ })).toBeFocused();
   await ward.press('Escape');
@@ -73,10 +70,10 @@ test('reduced motion, real SVG alignment on zoom/resize, and keyboard-only navig
 
 test('browser Back and Forward keep the visible act synchronized with the entry URL', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Next: Investigate' }).click();
+  await page.getByRole('button', { name: 'Next: Audio samples' }).click();
   await page.goBack();
   await expect(page.getByRole('heading', { name: /Language coverage by ward/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: '01 Discover' })).toHaveAttribute('aria-current', 'step');
+  await expect(page.getByRole('button', { name: 'Language map', exact: true })).toHaveAttribute('aria-current', 'step');
   await page.goForward();
-  await expect(page.getByRole('heading', { name: 'Hear What AI Hears' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Audio samples', exact: true })).toBeFocused();
 });

@@ -76,3 +76,11 @@ authorize a new 3D engine, hosting, speech experiment or integration.
 - If an API option is unsupported, keep the raw automatic result and mark guided comparison unsupported; never switch modes invisibly.
 - Dataset speakers, scripts and dialects are not representative of Mississauga; pilot n=8 per language is exploratory.
 - Team handles Devpost, GitHub publishing, video, and submission separately; these are **not coding-agent delivery responsibilities**.
+
+## T-022 user-approved extension — 2026-11-14
+
+Replace the third page with Live Investigate: consented short microphone clip,
+exact original-language reference, paired automatic/language-guided CER and raw
+transcripts. This supersedes FR-C's public-page presentation and microphone deferral
+for this bounded localhost feature. Existing recovery implementation and saved
+research are retained. No semantic translation scoring or geographic inference.

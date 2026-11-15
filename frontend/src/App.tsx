@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import WardExplorer from './features/map/WardExplorer';
 import SpeechLab from './features/speech-lab/SpeechLab';
 import LanguageSelector from './components/LanguageSelector';
-import Recovery from './features/recovery/Recovery';
+import LiveInvestigate from './features/speech-lab/LiveInvestigate';
 import { SelectionProvider } from './state/selection';
 import { ResearchProvider } from './data/ResearchData';
 import sdg10 from './assets/sdg10-reduced-inequalities.png';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 const modules = [
-  { id: 'discover', act: 'Discover', title: 'Language coverage by ward' },
-  { id: 'investigate', act: 'Investigate', title: 'Hear What AI Hears' },
-  { id: 'demonstrate', act: 'Demonstrate', title: 'A Second Chance' },
+  { id: 'discover', act: 'Language map', title: 'Language coverage by ward' },
+  { id: 'investigate', act: 'Audio samples', title: 'Audio samples' },
+  { id: 'demonstrate', act: 'Your recording', title: 'Your recording' },
 ];
 
 export default function App() {
@@ -55,11 +55,11 @@ export function AppContent() {
         <nav aria-label="Research journey" className="journey-navigation">
           {modules.map((module, index) => <button type="button" key={module.id} onClick={() => go(index)}
             aria-current={step === index ? 'step' : undefined}>
-            <span className="step-number">{String(index + 1).padStart(2, '0')}</span>{' '}<span>{module.act}</span>
+            <span>{module.act}</span>
           </button>)}
         </nav>
       </header>
-      <LanguageSelector pilotOnly={modules[step].id === 'investigate'} />
+      <LanguageSelector pilotOnly={step > 0} />
       <main id="main" tabIndex={-1} className="journey-main">
         <div ref={stage} className="journey-stage">
           {modules.map((module, index) => <section key={module.id} id={module.id} hidden={step !== index}
@@ -73,7 +73,7 @@ export function AppContent() {
             </div>
             {module.id === 'discover' ? <WardExplorer /> : null}
             {module.id === 'investigate' ? <SpeechLab /> : null}
-            {module.id === 'demonstrate' ? <Recovery active={step === index} /> : null}
+            {module.id === 'demonstrate' ? <LiveInvestigate active={step === index} /> : null}
           </section>)}
         </div>
       </main>
@@ -81,7 +81,7 @@ export function AppContent() {
         <button type="button" className="back-button" disabled={step === 0} onClick={() => go(step - 1)}>← Back</button>
 
         <button type="button" className="primary-button" onClick={() => go(lastStep ? 0 : step + 1)}>
-          {lastStep ? 'Return to Discover' : `Next: ${modules[step + 1].act}`}
+          {lastStep ? 'Return to language map' : `Next: ${modules[step + 1].act}`}
         </button>
       </nav>
     </div>
