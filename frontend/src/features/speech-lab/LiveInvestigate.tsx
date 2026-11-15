@@ -10,7 +10,7 @@ const responseSchema = z.object({ auto: outcome, guided: outcome, paired_delta_c
   source: z.literal('user_microphone'), n_selected: z.literal(1), model_id: z.string(), reference: z.string(), language_id: z.string() });
 type Result = z.infer<typeof responseSchema>;
 const languages = ['english', 'urdu', 'punjabi', 'cantonese', 'arabic', 'mandarin_chinese'];
-const base = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+const base = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 export default function LiveInvestigate({ active }: { active: boolean }) {
   const { selection } = useSelection();

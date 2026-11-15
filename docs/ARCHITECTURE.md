@@ -43,8 +43,9 @@ flowchart TD
 ## Fixed and optional runtime components
 
 - Required locally: Python, Node, React/Vite, FastAPI (for voice demo when available), corrected data, JSON outputs, prerecorded clips.
-- No database, auth, Cloudflare, GitHub Pages, third-party public API server, conversational Agent, or mic permission required for hackathon.
-- After the event, Cloudflare Pages may host static React; **cannot run Python FastAPI by itself**. Plan secure public API hosting separately before enabling public live-transcribe endpoints.
+- No database, auth, GitHub Pages, conversational Agent, or mic permission required for hackathon.
+- D-027 records Cloudflare Pages plus Vercel Functions as the intended later hosting target. The repository's Vercel Services configuration exposes the Vite frontend at `/` and FastAPI endpoints at `/api/*`; this config does not establish deployment success or close the public asset rights review.
+- The FastAPI application keeps recovery sessions in process memory and live microphone comparison is public under `/api/live`. Vercel Functions may scale or restart between requests, so those behaviors need deployment-specific verification and must not be presented as durable session storage or guaranteed session continuity.
 
 ## Recovery state machine
 

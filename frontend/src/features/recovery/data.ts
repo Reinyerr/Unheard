@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { experimentStatus, languageId, type Experiments, type Samples } from '../../types/research';
 import { recoveryPrompt } from './prompts';
 
-export const API = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+export const API = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 export const NOTICE = 'Prerecorded third-party speech. Confirmation is a simulation by the current user, not the original speaker’s consent. No municipal service is contacted.';
 export const REFERRAL = 'Consider requesting human assistance through the municipality’s official service channels. This prototype has not contacted or connected you to a representative.';
 export const sessionSchema = z.object({
