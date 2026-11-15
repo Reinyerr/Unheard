@@ -1,5 +1,16 @@
 # Decision record — 25-question grill-me
 
+## D-027 — hosting intent and repository cleanup, 2026-11-15
+
+The user selected Cloudflare Pages + Vercel Functions as the intended hosting
+target, superseding D-021's localhost-only deployment direction. This records
+intent, not a completed deployment or verified serverless compatibility.
+Backend adaptation and public asset rights gates remain separate follow-up work.
+The current request authorizes repository cleanup first. T-017 maintenance
+removes an unused UI placeholder and duplicate/unreferenced guidance; regression
+tests, the network-blocking conftest.py and GitHub Actions remain necessary.
+No data, API, metrics or recovery contracts change.
+
 **Status:** Approved through Question 25, with explicit amendments. These are decisions, **not claims that implementation/tests are complete**.
 
 | ID | Topic | Confirmed choice / amendment |

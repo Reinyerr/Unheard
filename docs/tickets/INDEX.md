@@ -1,5 +1,12 @@
 # Ticket index — source of truth for implementation
 
+**T-017 cleanup maintenance (2026-11-15):** Removed unused selection placeholder
+and styles, duplicate docs instructions and unreferenced design guidance. Retained
+offline test safeguards and CI. 73 Python tests, 15 frontend tests, production
+build and export validation pass. D-027 records the user's Cloudflare Pages +
+Vercel Functions hosting intent; deployment adaptation remains separate.
+Existing ticket statuses/dependency and human review gates are unchanged.
+
 **T-022 presentation follow-up:** Plain page names and a compact microphone control. In review.
 
 **T-022 (2026-11-14):** User-approved Live Investigate replaces page three. Existing

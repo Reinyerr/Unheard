@@ -1,3 +1,11 @@
+# Local project documentation and tooling
+/scripts/
+/docs/
+/AGENTS.md
+/agent.md
+AGENTS.md
+/AGENTS.md
+
 # Credentials (examples are intentionally safe)
 .env
 .env.*

@@ -178,6 +178,40 @@ live-preflight review remain unverified, so the acceptance checklist stays open.
 
 ## Definition of done / sign-off
 
+### Cleanup maintenance — 2026-11-15
+
+User requested removal of unnecessary repository files ahead of the intended
+Cloudflare Pages + Vercel Functions hosting setup (D-027). Existing test/build
+infrastructure is present. Removed unimported SelectionAvailability.tsx and its
+exclusive CSS, byte-identical docs/AGENTS.md (root instructions remain), and
+unreferenced docs/SKILL.md. Retained conftest.py's offline/credential safeguards,
+GitHub Actions, fixtures, source provenance and recovery/recommendation code.
+No data/API contract changes. Removed stale dist/test-results, accessible Python
+bytecode, an old pytest scratch directory and the extracted uv installer ZIP.
+Validation regenerates dist/bytecode. Windows denied removal of .pytest_cache;
+it remains ignored. Dependencies, source data and local evidence were retained.
+
+Observed checks:
+
+- `npm.cmd --prefix frontend test`: 15 tests pass across five files.
+- `npm.cmd --prefix frontend run build`: TypeScript, artifact guard and Vite pass;
+  existing native-config and large-chunk warnings remain.
+- `backend/.venv/Scripts/python.exe scripts/validate_exports.py`: pass, 11 wards,
+  15 languages / 14 census categories, 8 priorities, 48 samples / 96 explicit modes.
+- Python suite initially hung in Windows asyncio socketpair setup in the sandbox.
+  Outside sandbox, the default temp location caused 29 setup permission errors
+  (44 passed). Rerunning outside sandbox with a fresh `.cache/pytest-cleanup-<uuid>`
+  basetemp passed: **73 passed**, one existing Starlette/httpx deprecation warning.
+  Command: `backend/.venv/Scripts/python.exe -u -m pytest backend/tests scripts/tests
+  -q -p no:cacheprovider --basetemp <fresh-workspace-temp> --tb=short`.
+- `git diff --check`: pass. No new tests needed for deletion of unreferenced files.
+
+Manual verification: run the local frontend using README instructions and select
+Urdu in Audio samples; saved data/audio paths are unchanged. No new browser,
+microphone or paid provider preflight was performed. Existing live integration
+preflight remains separate. T-017 stays In review; no predecessor or downstream
+review gate is marked complete. Hosting adaptation is follow-up work.
+
 - [ ] Actual code/files exist and satisfy the accepted v1 contracts.
 - [ ] Each acceptance test run and **observed** results recorded (not just described).
 - [ ] Any source facts, coverage counts and spoken clips attributed as required.
