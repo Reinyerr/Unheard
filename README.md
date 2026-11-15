@@ -1,6 +1,5 @@
-# UNHEARD
+# UNHEARD Sheridan Datathon 2026 Winner
 
-**Sheridan Datathon 2026 Winner · ElevenLabs Challenge**
 
 UNHEARD is a voice accessibility research app that explores how multilingual
 voice interfaces could better serve Mississauga residents. It maps gaps in
